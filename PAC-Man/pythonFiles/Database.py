@@ -1,12 +1,7 @@
 import psycopg2
 from pythonFiles.Pac_Man_encryption import hash_master_password, generate_salt, verify_hash_password
-import re
 
 def insert_to_database(email, password):
-    # Check if email is valid
-    if not valid_email(email):
-        print("Invalid email address! Please enter a valid email address.")
-        return  # Exit the function if email is invalid
     conn = psycopg2.connect("dbname=pacmanager user=postgres password=***REMOVED***")
     cur = conn.cursor()
     #generate salt to use for hashing
@@ -46,11 +41,36 @@ def getTOTP(email):
     conn.close()
     return totp
 
-def valid_email(email):
-    # Regex pattern to validate email address
-    pattern = r"^[a-zA-Z0-9_.+-]+@[a-zA-Z0-9-]+\.[a-zA-Z0-9-.]+$"
-    # Check if email matches the pattern
-    if re.match(pattern, email):
-        return True
-    else:
-        return False
+def addCredentials(email, url, username, password, name):
+    conn = psycopg2.connect("dbname=pacmanager user=postgres password=***REMOVED***")
+    cur = conn.cursor()
+    cur.execute("SELECT masterpass, salt FROM pacusers WHERE email = %s;",[email])
+    res = cur.fetchall()
+    masterpass = res[0][0]
+    cur.execute("INSERT INTO pacvault (email, url, username, password, name) VALUES (%s, %s, %s, %s);", (email, url, username, encrypt_password(password, masterpass, generate_salt(), name)))
+    conn.commit()
+    cur.close()
+    conn.close()
+    return 
+
+def getCredentials(email, accountid):
+    conn = psycopg2.connect("dbname=pacmanager user=postgres password=***REMOVED***")
+    cur = conn.cursor()
+    cur.execute("SELECT url, username, password , name FROM pacvault WHERE email = %s AND accountid = %s;",(email, accountid))
+    res = cur.fetchall()
+    cur.close()
+    conn.close()
+    return res[0]
+
+def updateCredentials(email, accountid, url, username, password):
+    conn = psycopg2.connect("dbname=pacmanager user=postgres password=***REMOVED***")
+    cur = conn.cursor()
+    cur.execute("SELECT masterpass, salt FROM pacusers WHERE email = %s;",[email])
+    res = cur.fetchall()
+    masterpass = res[0][0]
+    cur.execute("UPDATE pacvault SET url = %s, username = %s, password = %s WHERE email = %s AND accountid = %s;", (url, username, encrypt_password(password, masterpass, generate_salt()), email, accountid))
+    conn.commit()
+    cur.close()
+    conn.close()
+    return
+
