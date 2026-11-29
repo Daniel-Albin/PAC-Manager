@@ -97,7 +97,7 @@ export function itemsView(filter = "all", selectedId = null) {
   const isTrash = filter === "trash";
 
   const header = h("div", { class: "pane-header" },
-    h("button", { class: "btn btn-icon mobile-only menu-btn", "aria-label": "Show categories", onClick: () => document.body.classList.toggle("drawer-open") }, icon("menu")),
+    h("button", { class: "btn btn-plain mobile-only menu-btn", onClick: () => document.body.classList.toggle("drawer-open") }, icon("menu"), h("span", {}, "Menu")),
     titleEl,
     isTrash ? null : h("button", { class: "btn btn-primary btn-new", onClick: () => openEditor(null, defaultsFor(filter)) }, icon("plus"), h("span", {}, "New")));
 

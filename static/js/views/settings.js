@@ -15,7 +15,7 @@ const masterPrompt = (title, message, confirm) =>
 
 function pageHeader(title) {
   return h("header", { class: "page-header" },
-    h("button", { class: "btn btn-icon mobile-only menu-btn", "aria-label": "Show categories", onClick: () => document.body.classList.toggle("drawer-open") }, icon("menu")),
+    h("button", { class: "btn btn-plain mobile-only menu-btn", onClick: () => document.body.classList.toggle("drawer-open") }, icon("menu"), h("span", {}, "Menu")),
     h("h1", { class: "page-title" }, title));
 }
 

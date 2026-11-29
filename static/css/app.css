@@ -508,3 +508,5 @@ body { background: var(--bg-grouped); overflow: hidden; }
 .more-options summary::after { content: " ›"; margin-left: 0.3em; transition: transform 0.2s; }
 .more-options[open] summary::after { transform: rotate(90deg); }
 .print-blank { min-height: 2.2em; border-bottom: 1px solid #000; }
+.menu-btn { flex-direction: column; gap: 0; min-height: 44px; padding: 0 6px; color: var(--text-2); font-size: 0.78rem; line-height: 1.1; }
+.menu-btn svg { width: 24px; height: 24px; }

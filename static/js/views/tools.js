@@ -47,7 +47,7 @@ export function healthView() {
 
     clear(root,
       h("header", { class: "page-header" },
-        h("button", { class: "btn btn-icon mobile-only menu-btn", "aria-label": "Show categories", onClick: () => document.body.classList.toggle("drawer-open") }, icon("menu")),
+        h("button", { class: "btn btn-plain mobile-only menu-btn", onClick: () => document.body.classList.toggle("drawer-open") }, icon("menu"), h("span", {}, "Menu")),
         h("h1", { class: "page-title" }, "Password Health")),
       h("section", { class: "health-hero" },
         ring,
@@ -164,7 +164,7 @@ export function generatorView() {
 
   return h("div", { class: "page page-narrow" },
     h("header", { class: "page-header" },
-      h("button", { class: "btn btn-icon mobile-only menu-btn", "aria-label": "Show categories", onClick: () => document.body.classList.toggle("drawer-open") }, icon("menu")),
+      h("button", { class: "btn btn-plain mobile-only menu-btn", onClick: () => document.body.classList.toggle("drawer-open") }, icon("menu"), h("span", {}, "Menu")),
       h("h1", { class: "page-title" }, "Password Generator")),
     h("p", { class: "page-sub" }, "Create a strong, unique password for every account. Memorable passwords are easier to type on a TV or phone."),
     h("div", { class: "gen-card" },
