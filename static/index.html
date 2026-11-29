@@ -1,0 +1,211 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>PAC — Every password. One safe place.</title>
+  <meta name="description" content="PAC is a private, zero-knowledge password manager for the whole family. Simple enough for everyone. Secure enough that not even we can see inside.">
+  <meta name="theme-color" content="#fbfbfd" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
+  <link rel="icon" href="/static/img/logo.svg" type="image/svg+xml">
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="stylesheet" href="/static/css/base.css">
+  <link rel="stylesheet" href="/static/css/landing.css">
+  <script type="module" src="/static/js/landing.js"></script>
+</head>
+<body>
+  <header class="nav" id="nav">
+    <div class="nav-inner">
+      <a class="logo" href="/" aria-label="PAC home"><img src="/static/img/logo.svg" alt="">PAC</a>
+      <nav class="nav-links" aria-label="Sections">
+        <a href="#security">Security</a>
+        <a href="#features">Features</a>
+        <a href="#family">Family</a>
+      </nav>
+      <div class="nav-actions">
+        <a class="btn btn-plain nav-signin" href="/app#/signin">Sign in</a>
+        <a class="btn btn-primary nav-cta" href="/app#/signup">Get started</a>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <!-- Hero -->
+    <section class="hero">
+      <p class="eyebrow reveal">PAC Password Manager</p>
+      <h1 class="hero-title reveal">Every password.<br><span class="gradient-text">One safe place.</span></h1>
+      <p class="hero-sub reveal">Simple enough for the whole family. Secure enough that not even we can see inside.</p>
+      <div class="hero-ctas reveal">
+        <a class="btn btn-primary btn-lg" href="/app#/signup">Create your free vault</a>
+        <a class="link-arrow" href="#security">See how it stays private</a>
+      </div>
+
+      <div class="device reveal" aria-hidden="true">
+        <div class="device-bar"><span></span><span></span><span></span></div>
+        <div class="device-body">
+          <aside class="mock-side">
+            <div class="mock-side-item active"><i class="dot dot-blue"></i>All Items</div>
+            <div class="mock-side-item"><i class="dot dot-yellow"></i>Favorites</div>
+            <div class="mock-side-item"><i class="dot dot-purple"></i>Logins</div>
+            <div class="mock-side-item"><i class="dot dot-green"></i>Cards</div>
+            <div class="mock-side-item"><i class="dot dot-orange"></i>Secure Notes</div>
+            <div class="mock-side-label">Family</div>
+            <div class="mock-side-item"><i class="dot dot-pink"></i>Albin Family</div>
+          </aside>
+          <div class="mock-list">
+            <div class="mock-search">Search</div>
+            <div class="mock-row active"><b class="tile t1">H</b><div><strong>Home Wi‑Fi</strong><small>Family Vault</small></div></div>
+            <div class="mock-row"><b class="tile t2">C</b><div><strong>City Credit Union</strong><small>dad@example.com</small></div></div>
+            <div class="mock-row"><b class="tile t3">S</b><div><strong>Streaming</strong><small>family@example.com</small></div></div>
+            <div class="mock-row"><b class="tile t4">P</b><div><strong>Patient Portal</strong><small>mom@example.com</small></div></div>
+            <div class="mock-row"><b class="tile t5">V</b><div><strong>Visa Card</strong><small>•••• 4242</small></div></div>
+          </div>
+          <div class="mock-detail">
+            <b class="tile tile-lg t1">H</b>
+            <h3>Home Wi‑Fi</h3>
+            <div class="mock-group">
+              <div class="mock-field"><small>Network</small><span>Albin-Home-5G</span></div>
+              <div class="mock-field"><small>Password</small><span class="mock-dots">••••••••••••••</span><em class="pill-strong">Excellent</em></div>
+              <div class="mock-field"><small>Shared with</small><span>Mom, Dad, Dan</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Security -->
+    <section class="dark-section" id="security">
+      <div class="container">
+        <p class="eyebrow eyebrow-dark reveal">Zero-knowledge encryption</p>
+        <h2 class="section-title reveal">Private by design.<br><span class="muted-dark">Not by promise.</span></h2>
+        <p class="section-lead lead-dark reveal">
+          Your vault is locked on your own device with AES&#8209;256 encryption before it is ever sent anywhere.
+          Your master password never leaves your device. That means even the people running PAC can't read
+          what's inside.
+        </p>
+        <div class="stats">
+          <div class="stat reveal"><strong>AES&#8209;256</strong><span>The same encryption standard trusted by banks and governments.</span></div>
+          <div class="stat reveal"><strong>600,000</strong><span>Rounds of key stretching make guessing your master password very slow.</span></div>
+          <div class="stat reveal"><strong>0</strong><span>Passwords the server can read. It only ever stores scrambled data.</span></div>
+        </div>
+        <div class="flow reveal" aria-label="How encryption works">
+          <div class="flow-step"><span class="flow-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="10" rx="2.5"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg></span><b>You type</b><small>your master password</small></div>
+          <div class="flow-arrow" aria-hidden="true"></div>
+          <div class="flow-step"><span class="flow-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="3" width="16" height="18" rx="3"/><path d="M8 8h8M8 12h8M8 16h5"/></svg></span><b>Your device locks</b><small>everything with AES-256</small></div>
+          <div class="flow-arrow" aria-hidden="true"></div>
+          <div class="flow-step"><span class="flow-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 18h10.5a4 4 0 0 0 .6-7.95A6 6 0 0 0 6.3 9.5 4.3 4.3 0 0 0 7 18z"/><path d="M10.5 14.5l1.5 1.5 3-3"/></svg></span><b>PAC stores</b><small>only scrambled data</small></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Features bento -->
+    <section class="section" id="features">
+      <div class="container">
+        <h2 class="section-title center reveal">Everything you need.<br><span class="muted">Nothing you don't.</span></h2>
+        <div class="bento">
+          <article class="tile-card span-2 card-family reveal" id="family">
+            <div>
+              <p class="card-eyebrow">Family Vault</p>
+              <h3>Share the Wi‑Fi password.<br>Not your whole life.</h3>
+              <p>Put shared logins, like streaming, utilities and the home alarm code, in one Family Vault. Everything else stays private to you.</p>
+            </div>
+            <div class="avatars" aria-hidden="true">
+              <span class="av av1">M</span><span class="av av2">D</span><span class="av av3">J</span><span class="av av4">S</span>
+            </div>
+          </article>
+          <article class="tile-card card-health reveal">
+            <p class="card-eyebrow">Password Health</p>
+            <h3>Know what to fix.</h3>
+            <div class="ring" aria-hidden="true"><svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="52" class="ring-bg"/><circle cx="60" cy="60" r="52" class="ring-fg"/></svg><span>92</span></div>
+            <p>Spot weak, reused and leaked passwords at a glance.</p>
+          </article>
+          <article class="tile-card card-gen reveal">
+            <p class="card-eyebrow">Generator</p>
+            <h3>Strong passwords in one tap.</h3>
+            <code class="gen-sample">Maple-Harbor7-Quilt</code>
+            <p>Random or easy to remember. Your choice.</p>
+          </article>
+          <article class="tile-card card-recovery reveal">
+            <p class="card-eyebrow">Recovery Kit</p>
+            <h3>Forgot your password? You're covered.</h3>
+            <p>Print a Recovery Kit when you sign up and keep it with your important papers. It's your spare key.</p>
+          </article>
+          <article class="tile-card card-2fa reveal">
+            <p class="card-eyebrow">Two-step verification</p>
+            <h3>A second lock on the door.</h3>
+            <div class="code-sample" aria-hidden="true"><span>482</span><span>913</span></div>
+            <p>Optional codes from your phone, plus built-in codes for your own accounts.</p>
+          </article>
+          <article class="tile-card span-3 card-types reveal">
+            <div><p class="card-eyebrow">More than passwords</p>
+            <h3>Cards, notes and IDs too.</h3></div>
+            <ul class="type-list"><li>Logins</li><li>Payment cards</li><li>Secure notes</li><li>Identities</li></ul>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- Designed for everyone -->
+    <section class="section section-grouped">
+      <div class="container split">
+        <div class="reveal">
+          <p class="eyebrow">Designed for everyone</p>
+          <h2 class="section-title">Easy for everyone.<br><span class="muted">Powerful for you.</span></h2>
+          <p class="section-lead">
+            Big, readable text. Buttons that are easy to tap. Plain‑English instructions instead of jargon.
+            Turn on <b>Larger Text</b> with one switch, and PAC locks itself automatically if you walk away.
+          </p>
+          <ul class="checklist">
+            <li>One‑tap copy for usernames and passwords</li>
+            <li>Auto‑lock after a few minutes</li>
+            <li>Recently Deleted, so nothing is lost by accident</li>
+            <li>Works on phones, tablets and computers</li>
+          </ul>
+        </div>
+        <div class="phone reveal" aria-hidden="true">
+          <div class="phone-screen">
+            <div class="phone-title">Patient Portal</div>
+            <div class="phone-group">
+              <div class="phone-row"><small>Username</small><span>mom@example.com</span><em>Copy</em></div>
+              <div class="phone-row"><small>Password</small><span>••••••••••</span><em>Copy</em></div>
+              <div class="phone-row"><small>Website</small><span>portal.example.com</span><em>Open</em></div>
+            </div>
+            <div class="phone-toast">Password copied</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- How it works -->
+    <section class="section">
+      <div class="container">
+        <h2 class="section-title center reveal">Set up in three steps.</h2>
+        <ol class="steps">
+          <li class="reveal"><span>1</span><h3>Create your vault</h3><p>Pick one strong master password. It's the only one you'll need to remember.</p></li>
+          <li class="reveal"><span>2</span><h3>Save your Recovery Kit</h3><p>Print it or save it, then keep it somewhere safe like a file cabinet or safe.</p></li>
+          <li class="reveal"><span>3</span><h3>Add your family</h3><p>Invite family members and share the passwords everyone uses.</p></li>
+        </ol>
+      </div>
+    </section>
+
+    <section class="cta-section">
+      <div class="container center">
+        <img class="cta-logo reveal" src="/static/img/logo.svg" alt="">
+        <h2 class="section-title reveal">Ready when you are.</h2>
+        <p class="section-lead center reveal">Free, private and open source. Host it yourself for the people you love.</p>
+        <div class="hero-ctas reveal">
+          <a class="btn btn-primary btn-lg" href="/app#/signup">Get started</a>
+          <a class="link-arrow" href="/app#/signin">Sign in</a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="container footer-inner">
+      <p>PAC Password Manager. Your data is encrypted on your device. We can't see it, and we never will.</p>
+      <nav aria-label="Footer"><a href="/app#/signin">Sign in</a><a href="/app#/signup">Create account</a><a href="/app#/recover">Recover account</a></nav>
+    </div>
+  </footer>
+</body>
+</html>
