@@ -1,5 +1,6 @@
 // Signed-out and locked screens.
 import { h, icon, busy, monogram, copyText, download } from "../ui.js";
+import { getPref, setPref } from "../prefs.js";
 import * as vault from "../vault.js";
 import { estimateStrength, generatePassphrase } from "../generator.js";
 import { go } from "../router.js";
@@ -12,7 +13,25 @@ function authLayout(...children) {
   return h("div", { class: "auth" },
     h("a", { class: "logo auth-logo", href: "/" }, h("img", { src: "/static/img/logo.svg", alt: "" }), "PAC"),
     h("div", { class: "auth-card" }, children),
-    h("p", { class: "auth-footnote" }, icon("lock"), "End-to-end encrypted. Only you can see your vault."));
+    textSizeToggle(),
+    h("p", { class: "auth-footnote" }, icon("lock"), "End-to-end encrypted. Only you can see your passwords."));
+}
+
+// Lets people make text bigger before they've even signed in.
+function textSizeToggle() {
+  const sizes = [["normal", "Normal"], ["large", "Large"], ["xlarge", "Largest"]];
+  const btn = h("button", { type: "button", class: "btn btn-plain text-toggle" });
+  const paint = () => {
+    const i = Math.max(0, sizes.findIndex(([k]) => k === getPref("text")));
+    btn.replaceChildren(icon("textSize"), `Text size: ${sizes[i][1]}`);
+  };
+  btn.addEventListener("click", () => {
+    const i = Math.max(0, sizes.findIndex(([k]) => k === getPref("text")));
+    setPref("text", sizes[(i + 1) % sizes.length][0]);
+    paint();
+  });
+  paint();
+  return btn;
 }
 
 const errorBox = () => h("p", { class: "form-error", role: "alert" });
@@ -118,7 +137,7 @@ export function unlockView() {
   const form = h("form", { class: "stack", onSubmit: async (e) => {
     e.preventDefault();
     err.textContent = "";
-    busy(submit, true, "Unlocking…");
+    busy(submit, true, "Opening… this takes a few seconds");
     try { await vault.unlock(pw.input.value); }
     catch (ex) { err.textContent = ex.message; pw.input.select(); }
     finally { busy(submit, false); }
@@ -127,9 +146,10 @@ export function unlockView() {
   return authLayout(
     h("div", { class: "unlock-avatar" }, monogram(p.name, "tile-xl")),
     h("h1", { class: "auth-title" }, `Welcome back, ${p.name.split(" ")[0]}`),
-    h("p", { class: "auth-sub" }, "Your vault is locked. Enter your master password to open it."),
+    h("p", { class: "auth-sub" }, "PAC is locked to keep your passwords safe. Enter your master password to open it."),
     form,
     h("div", { class: "auth-links" },
+      h("a", { href: "#/recover" }, "Forgot your master password?"),
       h("p", {}, `Not ${p.name.split(" ")[0]}? `, h("a", { href: "#", onClick: (e) => { e.preventDefault(); vault.logout().then(() => go("/signin")); } }, "Sign out"))));
 }
 
@@ -159,7 +179,7 @@ export function signUpView() {
         h("p", { class: "field-hint", text: "You'll use this to sign in. We'll never send you marketing." })),
       h("button", { class: "btn btn-primary btn-lg btn-block", type: "submit" }, "Continue"));
     container.replaceChildren(
-      h("h1", { class: "auth-title" }, "Create your vault"),
+      h("h1", { class: "auth-title" }, "Create your account"),
       h("p", { class: "auth-sub" }, "One safe place for every password, card and note."),
       form,
       h("div", { class: "auth-links" }, h("p", {}, "Already have an account? ", h("a", { href: "#/signin" }, "Sign in"))));
@@ -195,7 +215,7 @@ export function signUpView() {
         return;
       }
       data.password = pw.input.value;
-      busy(submit, true, "Creating your secure vault…");
+      busy(submit, true, "Setting up… this takes a few seconds");
       try {
         const recoveryKey = await vault.register(data);
         setLastEmail(data.email);
@@ -215,7 +235,7 @@ export function signUpView() {
       h("h1", { class: "auth-title" }, "Choose a master password"),
       h("p", { class: "auth-sub" }, "This is the only password you'll need to remember. Make it long and personal. Four random words work great."),
       h("div", { class: "callout" }, icon("info"),
-        h("p", {}, h("b", {}, "PAC can't see or reset it. "), "That's what keeps your vault private. You'll get a Recovery Kit next, just in case.")),
+        h("p", {}, h("b", {}, "PAC can't see or reset it. "), "That's what keeps your passwords private. You'll get a Recovery Kit next, just in case.")),
       form);
     setTimeout(() => pw.input.focus(), 50);
   }
@@ -226,7 +246,7 @@ export function signUpView() {
     const done = h("button", { class: "btn btn-primary btn-lg btn-block", disabled: true, onClick: () => {
       go("/items/all");
       vault.finishOnboarding();
-    } }, "Open My Vault");
+    } }, "Open PAC");
     ack.addEventListener("change", () => { done.disabled = !ack.checked; });
     container.replaceChildren(
       h("div", { class: "auth-icon success" }, icon("check")),
@@ -245,11 +265,12 @@ export function recoveryKitCard(recoveryKey, email) {
   return h("div", { class: "kit" },
     h("div", { class: "kit-key", "aria-label": `Recovery key ${recoveryKey}` },
       recoveryKey.split("-").map((g) => h("span", { text: g }))),
-    h("div", { class: "kit-actions" },
-      h("button", { type: "button", class: "btn btn-secondary", onClick: () => printKit(recoveryKey, email) }, icon("printer"), "Print"),
-      h("button", { type: "button", class: "btn btn-secondary", onClick: () =>
-        download("PAC Recovery Kit.txt", kitText(recoveryKey, email)) }, icon("download"), "Save"),
-      h("button", { type: "button", class: "btn btn-secondary", onClick: () => copyText(recoveryKey, "Recovery key copied") }, icon("copy"), "Copy")));
+    h("button", { type: "button", class: "btn btn-primary btn-lg btn-block kit-print", onClick: () => printKit(recoveryKey, email) }, icon("printer"), "Print Recovery Kit"),
+    h("p", { class: "kit-tip" }, "Write your master password in the space on the printout, and keep it with your important papers."),
+    h("div", { class: "kit-actions-minor" },
+      h("button", { type: "button", class: "btn btn-plain", onClick: () =>
+        download("PAC Recovery Kit.txt", kitText(recoveryKey, email)) }, "Save as a file"),
+      h("button", { type: "button", class: "btn btn-plain", onClick: () => copyText(recoveryKey, "Recovery key copied") }, "Copy key")));
 }
 
 function kitText(key, email) {
@@ -269,7 +290,8 @@ function printKit(key, email) {
         h("dt", {}, "Account email"), h("dd", { text: email }),
         h("dt", {}, "Recovery key"), h("dd", { class: "print-key", text: key }),
         h("dt", {}, "Created"), h("dd", { text: new Date().toLocaleDateString(undefined, { dateStyle: "long" }) }),
-        h("dt", {}, "Sign-in address"), h("dd", { text: location.origin })),
+        h("dt", {}, "Sign-in address"), h("dd", { text: location.origin }),
+        h("dt", {}, "Master password (optional)"), h("dd", { class: "print-blank" })),
       h("h2", {}, "Forgot your master password?"),
       h("ol", {},
         h("li", {}, `Go to ${location.origin}/app`),
@@ -298,7 +320,7 @@ export function recoverView() {
       return;
     }
     if (pw.input.value !== confirm.input.value) { err.textContent = "Those two passwords don't match."; return; }
-    busy(submit, true, "Recovering your vault…");
+    busy(submit, true, "Recovering… this takes a few seconds");
     try {
       await vault.recoverAccount(email.value.trim(), key.value, pw.input.value);
       setLastEmail(email.value.trim());

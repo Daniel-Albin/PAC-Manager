@@ -16,5 +16,5 @@ export function setPref(k, v) {
 export function applyAppearance() {
   const root = document.documentElement;
   if (prefs.theme === "auto") root.removeAttribute("data-theme"); else root.dataset.theme = prefs.theme;
-  if (prefs.text === "large") root.dataset.text = "large"; else root.removeAttribute("data-text");
+  if (prefs.text === "large" || prefs.text === "xlarge") root.dataset.text = prefs.text; else root.removeAttribute("data-text");
 }

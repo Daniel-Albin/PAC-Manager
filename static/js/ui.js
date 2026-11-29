@@ -79,7 +79,7 @@ export function icon(name, cls = "") {
 // ---------------------------------------------------------------- toast
 
 let toastTimer;
-export function toast(message, kind = "") {
+export function toast(message, kind = "", duration = 2600) {
   let el = document.getElementById("toast");
   if (!el) {
     el = h("div", { id: "toast", class: "toast", role: "status", "aria-live": "polite" });
@@ -88,7 +88,7 @@ export function toast(message, kind = "") {
   clear(el, kind === "error" ? icon("warn") : icon("check"), h("span", { text: message }));
   el.className = `toast show ${kind}`;
   clearTimeout(toastTimer);
-  toastTimer = setTimeout(() => el.classList.remove("show"), 2600);
+  toastTimer = setTimeout(() => el.classList.remove("show"), duration);
 }
 
 // ---------------------------------------------------------------- clipboard
@@ -105,19 +105,24 @@ export async function copyText(value, label = "Copied") {
     document.execCommand("copy");
     ta.remove();
   }
-  toast(`${label}. It will clear from your clipboard in 90 seconds.`);
+  toast(`${label}. Now paste it where you need it.`, "", 4000);
   clearTimeout(clipTimer);
   clipTimer = setTimeout(async () => {
     try {
       if ((await navigator.clipboard.readText()) === value) await navigator.clipboard.writeText("");
     } catch { /* clipboard read not permitted; best effort */ }
-  }, 90_000);
+  }, 180_000);
 }
 
 // ---------------------------------------------------------------- sheets & dialogs
 
-export function sheet({ title, content, actions = [], onClose, wide = false, dismissable = true }) {
+export function sheet({ title, content, actions = [], onClose, wide = false, dismissable = true, isDirty = null }) {
   const previous = document.activeElement;
+  // Closing by tapping outside, Esc or ✕ asks first if the person has typed something.
+  const requestClose = async () => {
+    if (isDirty?.() && !(await confirmDialog({ title: "Discard changes?", message: "You've typed something that hasn't been saved yet.", confirm: "Discard", danger: true }))) return;
+    close();
+  };
   const close = () => {
     root.classList.remove("open");
     document.removeEventListener("keydown", onKey);
@@ -126,25 +131,27 @@ export function sheet({ title, content, actions = [], onClose, wide = false, dis
     onClose?.();
   };
   const onKey = (e) => {
-    if (e.key === "Escape" && dismissable) close();
+    const roots = document.querySelectorAll(".sheet-root");
+    if (roots[roots.length - 1] !== root) return; // only the top-most sheet reacts
+    if (e.key === "Escape" && dismissable) requestClose();
     if (e.key === "Tab") trapFocus(e, panel);
   };
   const titleId = `sheet-${Math.random().toString(36).slice(2)}`;
   const panel = h("div", { class: `sheet ${wide ? "sheet-wide" : ""}`, role: "dialog", "aria-modal": "true", "aria-labelledby": titleId },
     h("header", { class: "sheet-header" },
       h("h2", { id: titleId, text: title }),
-      dismissable && h("button", { class: "btn btn-icon sheet-close", "aria-label": "Close", onClick: close }, icon("close"))),
+      dismissable && h("button", { class: "btn btn-icon sheet-close", "aria-label": "Close", onClick: requestClose }, icon("close"))),
     h("div", { class: "sheet-body" }, content),
     actions.length ? h("footer", { class: "sheet-footer" }, actions) : null);
   const root = h("div", { class: "sheet-root" },
-    h("div", { class: "scrim", onClick: () => dismissable && close() }), panel);
+    h("div", { class: "scrim", onClick: () => dismissable && requestClose() }), panel);
   document.body.append(root);
   document.addEventListener("keydown", onKey);
   requestAnimationFrame(() => {
     root.classList.add("open");
     (panel.querySelector("[autofocus]") || panel.querySelector("input, select, textarea, button:not(.sheet-close)"))?.focus();
   });
-  return { close, root, panel };
+  return { close, requestClose, root, panel };
 }
 
 function trapFocus(e, container) {

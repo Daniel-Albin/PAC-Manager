@@ -10,7 +10,7 @@ PAC is a private, **zero-knowledge** password manager built for families. It's s
 - **Two-step verification** to sign in to PAC itself
 - **Printable Recovery Kit** so a forgotten master password doesn't mean a lost vault
 - **Import** from Chrome, Safari, Firefox, 1Password, Bitwarden and LastPass (CSV), and **export** to CSV
-- **Larger Text** mode, light/dark themes, auto-lock and keyboard shortcuts (`/` search, `N` new, `⌘L` lock)
+- **Text Size** (Normal, Large, Largest; adjustable before sign-in too), light/dark themes, auto-lock and keyboard shortcuts (`/` search, `N` new, `⌘L` lock)
 - Works on phones, tablets and computers, and can be installed to the home screen
 - **No frontend dependencies and no build step.** Fewer moving parts means less to attack.
 

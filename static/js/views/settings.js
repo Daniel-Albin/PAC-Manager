@@ -45,8 +45,11 @@ export function settingsView(sub) {
       [["auto", "Automatic"], ["light", "Light"], ["dark", "Dark"]].map(([k, label]) =>
         h("button", { type: "button", "aria-pressed": String(getPref("theme") === k), onClick: () => { setPref("theme", k); render(); } }, label)));
 
-    const largeText = h("input", { type: "checkbox", checked: getPref("text") === "large", "aria-label": "Larger text" });
-    largeText.addEventListener("change", () => setPref("text", largeText.checked ? "large" : "normal"));
+    const textSeg = h("div", { class: "segmented", role: "group", "aria-label": "Text size" });
+    const paintText = () => textSeg.querySelectorAll("button").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.size === (getPref("text") || "normal"))));
+    [["normal", "Normal"], ["large", "Large"], ["xlarge", "Largest"]].forEach(([k, label]) =>
+      textSeg.append(h("button", { type: "button", "data-size": k, onClick: () => { setPref("text", k); paintText(); } }, label)));
+    paintText();
 
     const lockSelect = h("select", { class: "select select-inline", "aria-label": "Auto-lock" },
       LOCK_OPTIONS.map(([m, label]) => h("option", { value: String(m), selected: getPref("lockMinutes") === m }, label)));
@@ -61,9 +64,8 @@ export function settingsView(sub) {
 
       section("Appearance",
         h("div", { class: "row" }, h("span", { class: "row-icon" }, icon("sparkle")), h("span", { class: "row-main" }, "Theme"), themeSeg),
-        h("label", { class: "row switch-row" }, h("span", { class: "row-icon" }, icon("textSize")),
-          h("span", { class: "row-main" }, "Larger Text", h("small", { class: "row-sub" }, "Makes everything easier to read")),
-          h("span", { class: "switch" }, largeText, h("span")))),
+        h("div", { class: "row" }, h("span", { class: "row-icon" }, icon("textSize")),
+          h("span", { class: "row-main" }, "Text Size", h("small", { class: "row-sub" }, "Makes everything easier to read")), textSeg)),
 
       section("Security",
         h("div", { class: "row" }, h("span", { class: "row-icon" }, icon("clock")),

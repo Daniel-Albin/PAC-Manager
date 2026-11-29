@@ -109,7 +109,8 @@
   color-scheme: dark;
 }
 
-:root[data-text="large"] { --text-scale: 1.18; }
+:root[data-text="large"] { --text-scale: 1.2; }
+:root[data-text="xlarge"] { --text-scale: 1.4; }
 
 *, *::before, *::after { box-sizing: border-box; }
 

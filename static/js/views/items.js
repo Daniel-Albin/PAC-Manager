@@ -6,6 +6,8 @@ import { parseTotp, totpCode } from "../totp.js";
 import { go } from "../router.js";
 import { strengthMeter } from "./auth.js";
 
+const squash = (v) => String(v).toLowerCase().replace(/[^\p{L}\p{N}]/gu, "");
+
 export const TYPES = {
   login: {
     label: "Login", plural: "Logins", icon: "key",
@@ -27,7 +29,7 @@ export const TYPES = {
       { key: "pin", label: "PIN", secret: true, inputmode: "numeric", mono: true, optional: true },
     ],
   },
-  note: { label: "Secure Note", plural: "Secure Notes", icon: "note", fields: [] },
+  note: { label: "Note", plural: "Notes", icon: "note", fields: [] },
   identity: {
     label: "Identity", plural: "Identities", icon: "person",
     fields: [
@@ -44,7 +46,7 @@ export const TYPES = {
 
 export function filterTitle(filter) {
   return {
-    all: "All Items", favorites: "Favorites", login: "Logins", card: "Cards", note: "Secure Notes",
+    all: "All Items", favorites: "Favorites", login: "Logins", card: "Cards", note: "Notes",
     identity: "Identities", personal: "Personal", family: vault.state.family?.name || "Family",
     trash: "Recently Deleted",
   }[filter] || "All Items";
@@ -87,7 +89,7 @@ const ui = { query: "" };
 export function itemsView(filter = "all", selectedId = null) {
   const titleEl = h("h1", { class: "pane-title", text: filterTitle(filter) });
   const search = h("input", {
-    class: "search-input", type: "search", placeholder: "Search", "aria-label": "Search your vault",
+    class: "search-input", type: "search", placeholder: "Search", "aria-label": "Search your passwords",
     value: ui.query, autocomplete: "off", spellcheck: false,
   });
   const listEl = h("div", { class: "item-list", role: "list" });
@@ -114,11 +116,13 @@ export function itemsView(filter = "all", selectedId = null) {
   const root = h("div", { class: `items-view ${selectedId ? "has-selection" : ""}` }, listPane, detailEl);
 
   function visibleItems() {
-    const q = ui.query.trim().toLowerCase();
+    // "wifi" should find "Wi‑Fi": compare letters and numbers only, ignoring case and punctuation.
+    const q = squash(ui.query);
+    const famName = vault.state.family?.name;
     return vault.state.items
       .filter((i) => matchesFilter(i, filter))
-      .filter((i) => !q || [i.name, i.username, i.url, i.notes, i.cardholder, i.fullName, i.email]
-        .some((v) => v && String(v).toLowerCase().includes(q)))
+      .filter((i) => !q || [i.name, i.username, i.url, i.notes, i.cardholder, i.fullName, i.email, TYPES[i.type]?.label, i.familyId ? famName : null]
+        .some((v) => v && squash(v).includes(q)))
       .sort(byName);
   }
 
@@ -288,7 +292,7 @@ function fieldRow(f, value, item) {
   }
   if (f.link) {
     const href = value.includes("://") ? value : `https://${value}`;
-    if (/^https?:\/\//i.test(href)) actions.push(h("a", { class: "btn btn-icon", href, target: "_blank", rel: "noopener noreferrer", "aria-label": "Open website" }, icon("link")));
+    if (/^https?:\/\//i.test(href)) actions.push(h("a", { class: "btn btn-icon", href, target: "_blank", rel: "noopener noreferrer", "aria-label": "Open website" }, "Open"));
   }
   actions.push(h("button", { class: "btn btn-plain copy-btn", onClick: () => copyText(f.format === "card" ? value.replace(/\s/g, "") : value, `${f.label} copied`) }, "Copy"));
 
@@ -342,6 +346,7 @@ export function openEditor(existing, defaults = {}) {
   const item = existing ? { ...existing } : { type: defaults.type, name: "", favorite: !!defaults.favorite, familyId: defaults.familyId || null };
   const type = TYPES[item.type];
   const inputs = {};
+  let dirty = false;
   const err = h("p", { class: "form-error", role: "alert" });
 
   const name = h("input", { class: "input", required: true, maxlength: 200, value: item.name || "", autofocus: true,
@@ -364,18 +369,24 @@ export function openEditor(existing, defaults = {}) {
       const wrap = h("div", { class: "input-wrap" }, input, toggle);
       if (f.generate) {
         const meter = strengthMeter();
+        const hint = h("p", { class: "field-hint", text: item.id
+          ? "Changed it on the website? Type the new password here."
+          : "Type the password you already use. Making a new account? Tap “Make one” for a strong password." });
         input.addEventListener("input", () => meter.update(input.value));
         meter.update(input.value);
         const gen = h("button", { type: "button", class: "btn btn-secondary", onClick: () => {
           input.value = generatePassword({ length: 20 });
           input.type = "text";
           meter.update(input.value);
-        } }, icon("wand"), "Generate");
+          dirty = true;
+        } }, icon("wand"), "Make one");
         return h("div", { class: "field" }, h("label", { text: f.label }),
-          h("div", { class: "input-row" }, wrap, gen), meter);
+          h("div", { class: "input-row" }, wrap, gen), hint, meter);
       }
-      return h("div", { class: "field" }, h("label", { text: f.label + (f.optional ? " (optional)" : "") }), wrap,
+      const field = h("div", { class: "field" }, h("label", { text: f.label + (f.optional ? " (optional)" : "") }), wrap,
         f.hint ? h("p", { class: "field-hint", text: f.hint }) : null);
+      // Rarely-needed fields stay tucked away unless they already hold something.
+      return f.totp && !item[f.key] ? h("details", { class: "more-options" }, h("summary", {}, "More options"), field) : field;
     } else {
       control = h("input", attrs);
     }
@@ -393,13 +404,13 @@ export function openEditor(existing, defaults = {}) {
     h("span", { class: "field-label" }, "Save in"),
     (() => {
       const seg = h("div", { class: "segmented", role: "group", "aria-label": "Vault" });
-      const opts = [[null, "Personal"], [family.id, family.name]];
+      const opts = [[null, "Only me"], [family.id, family.name]];
       const paint = () => seg.querySelectorAll("button").forEach((b, i) => b.setAttribute("aria-pressed", String(opts[i][0] === familyId)));
-      opts.forEach(([id, label]) => seg.append(h("button", { type: "button", onClick: () => { familyId = id; paint(); } }, label)));
+      opts.forEach(([id, label]) => seg.append(h("button", { type: "button", onClick: () => { familyId = id; dirty = true; paint(); } }, label)));
       paint();
       return seg;
     })(),
-    h("p", { class: "field-hint", text: "Items in the family vault are visible to everyone in your family." })) : null;
+    h("p", { class: "field-hint", text: "Anything saved for the family can be seen by everyone in your family." })) : null;
 
   const favorite = h("input", { type: "checkbox", checked: !!item.favorite, "aria-label": "Favorite" });
   const save = h("button", { class: "btn btn-primary", type: "submit" }, existing ? "Save" : "Add Item");
@@ -435,9 +446,11 @@ export function openEditor(existing, defaults = {}) {
     h("label", { class: "switch-row" }, h("span", {}, icon("star"), "Favorite"), h("span", { class: "switch" }, favorite, h("span"))),
     err,
     h("div", { class: "sheet-footer inline" },
-      h("button", { class: "btn btn-secondary", type: "button", onClick: () => s.close() }, "Cancel"), save));
+      h("button", { class: "btn btn-secondary", type: "button", onClick: () => s.requestClose() }, "Cancel"), save));
+  form.addEventListener("input", () => { dirty = true; });
+  form.addEventListener("change", () => { dirty = true; });
 
-  const s = sheet({ title: existing ? `Edit ${type.label}` : `New ${type.label}`, content: form });
+  const s = sheet({ title: existing ? `Edit ${type.label}` : `New ${type.label}`, content: form, isDirty: () => dirty });
 }
 
 function typePicker(defaults) {
