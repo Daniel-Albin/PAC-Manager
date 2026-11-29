@@ -116,6 +116,7 @@ function refreshSidebar() {
         link("items/all", "grid", "All Items", count("all"), "c-blue"),
         link("items/favorites", "star", "Favorites", count("favorites"), "c-yellow"),
         link("items/login", "key", "Logins", count("login"), "c-purple"),
+        link("items/wifi", "wifi", "Wi‑Fi", count("wifi"), "c-indigo"),
         link("items/card", "card", "Cards", count("card"), "c-green"),
         link("items/note", "note", "Notes", count("note"), "c-orange"),
         link("items/identity", "person", "Identities", count("identity"), "c-teal")),

@@ -2,7 +2,7 @@
 
 PAC is a private, **zero-knowledge** password manager built for families. It's simple enough for anyone to use, and secure enough that the server hosting it can't read a single password.
 
-- **Logins, payment cards, secure notes and identities**, with search, favorites and Recently Deleted (30-day recycle bin)
+- **Logins, payment cards, Wi‑Fi networks, notes and identities**, with search, favorites and Recently Deleted (30-day recycle bin)
 - **Family Vault**: share the Wi‑Fi, streaming and utility logins while everything else stays private
 - **Password Health**: flags weak, reused, old and *leaked* passwords (via k-anonymity, so your passwords never leave the device)
 - **Generator**: random or memorable passphrases

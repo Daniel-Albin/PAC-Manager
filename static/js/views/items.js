@@ -29,6 +29,13 @@ export const TYPES = {
       { key: "pin", label: "PIN", secret: true, inputmode: "numeric", mono: true, optional: true },
     ],
   },
+  wifi: {
+    label: "Wi‑Fi", plural: "Wi‑Fi", icon: "wifi",
+    fields: [
+      { key: "network", label: "Network name", placeholder: "The name you pick from the Wi‑Fi list" },
+      { key: "password", label: "Wi‑Fi password", secret: true },
+    ],
+  },
   note: { label: "Note", plural: "Notes", icon: "note", fields: [] },
   identity: {
     label: "Identity", plural: "Identities", icon: "person",
@@ -46,7 +53,7 @@ export const TYPES = {
 
 export function filterTitle(filter) {
   return {
-    all: "All Items", favorites: "Favorites", login: "Logins", card: "Cards", note: "Notes",
+    all: "All Items", favorites: "Favorites", login: "Logins", card: "Cards", wifi: "Wi‑Fi", note: "Notes",
     identity: "Identities", personal: "Personal", family: vault.state.family?.name || "Family",
     trash: "Recently Deleted",
   }[filter] || "All Items";
@@ -59,7 +66,7 @@ export function matchesFilter(item, filter) {
     case "favorites": return !!item.favorite;
     case "personal": return !item.familyId;
     case "family": return !!item.familyId;
-    case "login": case "card": case "note": case "identity": return item.type === filter;
+    case "login": case "card": case "wifi": case "note": case "identity": return item.type === filter;
     default: return true;
   }
 }
@@ -74,7 +81,8 @@ function subtitle(item) {
   switch (item.type) {
     case "login": return item.username || hostname(item.url) || "Login";
     case "card": return item.number ? `•••• ${item.number.replace(/\D/g, "").slice(-4)}` : item.cardholder || "Card";
-    case "note": return (item.notes || "").split("\n")[0].slice(0, 80) || "Secure note";
+    case "wifi": return item.network ? `Network: ${item.network}` : "Wi‑Fi";
+    case "note": return (item.notes || "").split("\n")[0].slice(0, 80) || "Note";
     case "identity": return item.fullName || "Identity";
     default: return "";
   }
@@ -102,7 +110,7 @@ export function itemsView(filter = "all", selectedId = null) {
     isTrash ? null : h("button", { class: "btn btn-primary btn-new", onClick: () => openEditor(null, defaultsFor(filter)) }, icon("plus"), h("span", {}, "New")));
 
   const chips = h("div", { class: "chips mobile-only", role: "tablist", "aria-label": "Categories" },
-    ["all", "favorites", "login", "card", "note", "identity", ...(vault.state.family ? ["family"] : []), "trash"].map((f) =>
+    ["all", "favorites", "login", "wifi", "card", "note", "identity", ...(vault.state.family ? ["family"] : []), "trash"].map((f) =>
       h("a", { class: `chip ${f === filter ? "active" : ""}`, href: `#/items/${f}`, role: "tab", "aria-selected": String(f === filter) },
         f === "all" ? "All" : f === "trash" ? "Deleted" : filterTitle(f))));
 
@@ -121,7 +129,7 @@ export function itemsView(filter = "all", selectedId = null) {
     const famName = vault.state.family?.name;
     return vault.state.items
       .filter((i) => matchesFilter(i, filter))
-      .filter((i) => !q || [i.name, i.username, i.url, i.notes, i.cardholder, i.fullName, i.email, TYPES[i.type]?.label, i.familyId ? famName : null]
+      .filter((i) => !q || [i.name, i.username, i.url, i.notes, i.cardholder, i.fullName, i.email, i.network, TYPES[i.type]?.label, i.familyId ? famName : null]
         .some((v) => v && squash(v).includes(q)))
       .sort(byName);
   }
@@ -172,7 +180,7 @@ export function itemsView(filter = "all", selectedId = null) {
 
 function defaultsFor(filter) {
   const d = {};
-  if (["login", "card", "note", "identity"].includes(filter)) d.type = filter;
+  if (["login", "card", "wifi", "note", "identity"].includes(filter)) d.type = filter;
   if (filter === "family") d.familyId = vault.state.family?.id;
   if (filter === "favorites") d.favorite = true;
   return d;
@@ -350,7 +358,7 @@ export function openEditor(existing, defaults = {}) {
   const err = h("p", { class: "form-error", role: "alert" });
 
   const name = h("input", { class: "input", required: true, maxlength: 200, value: item.name || "", autofocus: true,
-    placeholder: item.type === "login" ? "e.g. Bank, Email, Netflix" : item.type === "card" ? "e.g. Visa, Costco Card" : item.type === "identity" ? "e.g. Mom's Passport" : "e.g. Wi‑Fi, Alarm Code" });
+    placeholder: item.type === "login" ? "e.g. Bank, Email, Netflix" : item.type === "card" ? "e.g. Visa, Costco Card" : item.type === "identity" ? "e.g. Mom's Passport" : item.type === "wifi" ? "e.g. Home Wi‑Fi" : "e.g. Alarm Code, Gate Code" });
 
   const fieldEls = type.fields.map((f) => {
     const attrs = { class: `input ${f.mono ? "mono" : ""}`, value: item[f.key] || "", placeholder: f.placeholder || "",
@@ -463,7 +471,8 @@ function typePicker(defaults) {
         h("span", { class: "type-desc" }, {
           login: "A website or app password",
           card: "Credit, debit or store card",
-          note: "Wi‑Fi, alarm codes, anything",
+          wifi: "Network name and password",
+          note: "Alarm codes, anything else",
           identity: "License, passport, SSN",
         }[key])))),
   });

@@ -360,6 +360,8 @@ body { background: var(--bg-grouped); overflow: hidden; }
 .type-card .type-icon { background: #30b350; }
 .type-note .type-icon { background: #ff9500; }
 .type-identity .type-icon { background: #30b0c7; }
+.type-wifi .type-icon { background: #5e5ce6; }
+.type-grid > :last-child:nth-child(odd) { grid-column: 1 / -1; }
 .type-label { font-weight: 600; font-size: 1.06rem; }
 .type-desc { font-size: 0.85rem; color: var(--text-2); }
 
